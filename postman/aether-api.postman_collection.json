@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Project Aether API - contract and validation tests",
+    "description": "API tests with assertions for the public Project Aether demo. Run with Newman. Avoids LLM-cost endpoints: only health, input validation and error handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://project-aether-izd2.onrender.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Warm-up (Render free tier cold start)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('service wakes up (not a 5xx gateway error)', () => pm.expect(pm.response.code).to.be.below(500));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET / returns API metadata",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('has docs and ui links', () => {",
+              "  const b = pm.response.json();",
+              "  pm.expect(b).to.have.property('docs', '/docs');",
+              "  pm.expect(b).to.have.property('ui', '/ui');",
+              "});",
+              "pm.test('responds in under 15s (free-tier cold start)', () => pm.expect(pm.response.responseTime).to.be.below(15000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /health reports status ok",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('content-type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('body schema', () => {",
+              "  const b = pm.response.json();",
+              "  pm.expect(b.status).to.eql('ok');",
+              "  pm.expect(b.retrieval_ready).to.be.a('boolean');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /query rejects empty query (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"\"}"
+        },
+        "url": "{{baseUrl}}/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 422', () => pm.response.to.have.status(422));",
+              "pm.test('error points at the query field', () => {",
+              "  const d = pm.response.json().detail;",
+              "  pm.expect(d[0].loc).to.include('query');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /query rejects missing body field (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{baseUrl}}/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /query rejects query over 1000 chars (422)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('longQuery', 'a'.repeat(1001));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"{{longQuery}}\"}"
+        },
+        "url": "{{baseUrl}}/query"
+      }
+    },
+    {
+      "name": "GET /jobs/{id} with malformed id is rejected (KNOWN BUG: returns 500)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/jobs/not-a-uuid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('client error (4xx), never a 5xx', () => {",
+              "  pm.expect(pm.response.code).to.be.within(400, 499);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

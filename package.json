@@ -1,0 +1,9 @@
+{
+  "name": "qa-automation-portfolio",
+  "private": true,
+  "scripts": {
+    "test:api": "newman run postman/aether-api.postman_collection.json --timeout-request 120000",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "^1.49.0", "newman": "^6.2.1" }
+}
