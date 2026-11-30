@@ -6,6 +6,7 @@ for (const route of routes) {
   test(`route ${route} loads without console errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(`uncaught: ${e.message}`));
     const res = await page.goto(route);
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1').first()).toBeVisible();
@@ -23,13 +24,16 @@ test('niche routes are marked noindex', async ({ page }) => {
 
 test('no track cross-navigation: /qa has no links to other fronts', async ({ page }) => {
   await page.goto('/qa');
-  const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''));
+  // `a.href` já vem resolvido (absoluto), então links absolutos para outra frente também são pegos.
+  const paths = await page.locator('a[href]').evaluateAll((as) =>
+    as.map((a) => { const u = new URL((a as HTMLAnchorElement).href); return u.origin === location.origin ? u.pathname : ''; }));
   for (const other of ['/backend', '/dados', '/suporte', '/martech']) {
-    expect(hrefs.filter((h) => h === other || h.startsWith(other + '/')), other).toEqual([]);
+    expect(paths.filter((p) => p === other || p.startsWith(other + '/')), other).toEqual([]);
   }
 });
 
 test('unknown route returns 404 page', async ({ page }) => {
   const res = await page.goto('/this-route-does-not-exist');
   expect(res?.status()).toBe(404);
+  await expect(page.locator('body')).toContainText(/could not be found|not found|NOT_FOUND/i);
 });

@@ -175,7 +175,7 @@
       }
     },
     {
-      "name": "GET /jobs/{id} with malformed id is rejected (KNOWN BUG: returns 500)",
+      "name": "GET /jobs/{id} with malformed id is rejected (regression: used to return 500)",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/jobs/not-a-uuid"
