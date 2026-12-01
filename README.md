@@ -1,4 +1,4 @@
-# QA automation portfolio
+# Playwright API QA suite
 
 Testes de API e ponta a ponta que escrevi contra meus próprios projetos, mais uma suíte com estado contra uma API local.
 

@@ -1,5 +1,5 @@
 {
-  "name": "qa-automation-portfolio",
+  "name": "playwright-api-qa-suite",
   "private": true,
   "scripts": {
     "test:api": "newman run postman/aether-api.postman_collection.json --timeout-request 120000",
