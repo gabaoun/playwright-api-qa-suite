@@ -78,6 +78,47 @@
       ]
     },
     {
+      "name": "GET /openapi.json documents the expected routes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/openapi.json"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('route list is unchanged (fails when the API adds or removes a route)', () => {",
+              "  const paths = Object.keys(pm.response.json().paths);",
+              "  pm.expect(paths).to.have.members(['/', '/health', '/query', '/query/langchain']);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /ui/ serves the demo page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ui/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('content-type is HTML', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "POST /query rejects empty query (422)",
       "request": {
         "method": "POST",
@@ -175,10 +216,20 @@
       }
     },
     {
-      "name": "GET /jobs/{id} with malformed id is rejected (regression: used to return 500)",
+      "name": "POST /query rejects whitespace-only query (422)",
       "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/jobs/not-a-uuid"
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"   \"}"
+        },
+        "url": "{{baseUrl}}/query"
       },
       "event": [
         {
@@ -186,9 +237,84 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('client error (4xx), never a 5xx', () => {",
-              "  pm.expect(pm.response.code).to.be.within(400, 499);",
-              "});"
+              "pm.test('status is 422', () => pm.response.to.have.status(422));",
+              "pm.test('error points at the query field', () => pm.expect(pm.response.json().detail[0].loc).to.include('query'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /query rejects malformed JSON (422, never 5xx)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": "
+        },
+        "url": "{{baseUrl}}/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 422', () => pm.response.to.have.status(422));",
+              "pm.test('error type is a JSON decode error', () => pm.expect(pm.response.json().detail[0].type).to.eql('json_invalid'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /query is not allowed (405)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 405', () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /query/langchain is off on the public demo (503)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"What did Gabriel build at ZWIM?\"}"
+        },
+        "url": "{{baseUrl}}/query/langchain"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 503', () => pm.response.to.have.status(503));",
+              "pm.test('says the engine is not enabled', () => pm.expect(pm.response.json().detail).to.include('not enabled'));"
             ]
           }
         }

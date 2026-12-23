@@ -4,7 +4,7 @@
 
 1. **API de tarefas local** (`sut/server.mjs`): contrato, validação, estado e concorrência.
 2. **Site de portfólio**: rotas, SEO (`noindex`), isolamento entre frentes, 404.
-3. **API pública do Aether**: saúde, validação de entrada e contrato de erro.
+3. **API pública do Aether**: saúde, lista de rotas do OpenAPI, página de demo, validação de entrada e contrato de erro. Sem perguntas ao LLM (limite de 10 por minuto e cota gratuita), então a qualidade das respostas fica de fora.
 
 Fora de escopo: carga, acessibilidade, segurança, navegadores além do Chromium.
 
@@ -16,7 +16,7 @@ Fora de escopo: carga, acessibilidade, segurança, navegadores além do Chromium
 | Teste com estado (criar, ler, atualizar, apagar, reler) | `tasks-api.spec.ts`, ciclo completo |
 | Concorrência otimista | `If-Match` ausente (428), velho (409), correto (200) |
 | Teste de contrato de erro | status e campo `field` apontado |
-| Regressão | `GET /jobs/{id}` malformado nunca devolve 5xx |
+| Regressão de contrato | o OpenAPI do Aether lista exatamente as rotas esperadas |
 | Validação negativa de isolamento | `/qa` não linka outras frentes, nem por URL absoluta |
 
 ## Critérios

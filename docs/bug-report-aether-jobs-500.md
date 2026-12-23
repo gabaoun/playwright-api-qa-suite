@@ -1,5 +1,7 @@
 # BUG: GET /jobs/{id} devolve 500 para id malformado
 
+> **Registro histórico.** O Project Aether removeu depois a fila de ingestão e as rotas `/jobs`. Os passos abaixo não se reproduzem na versão atual, e o teste de regressão e a requisição Postman citados foram removidos junto.
+
 - **Projeto:** Project Aether (API pública)
 - **Status:** corrigido (commit 355d9ee no Aether, teste de regressão em `tests/test_api.py`)
 - **Severidade:** média. Não vaza dados, mas um erro do cliente aparece como falha do servidor e polui alertas e métricas.

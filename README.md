@@ -11,7 +11,7 @@ Testes de API e ponta a ponta que escrevi contra meus próprios projetos, mais u
 | `tests/portfolio.spec.ts` | Playwright no site gabrielpenha.vercel.app: rotas, `noindex`, isolamento entre frentes, 404; desktop e mobile | `npm run test:e2e` |
 | `tests/tasks-api.spec.ts` | 26 testes com estado contra `sut/server.mjs`: ciclo criar/ler/atualizar/apagar, valores-limite em tabela, erro de contrato (campo apontado), `If-Match`, paginação | `npm run test:e2e` (a API local sobe sozinha) |
 | `sut/server.mjs` | O sistema sob teste: API de tarefas em memória, sem dependências, escrita só para esta suíte | `node sut/server.mjs` |
-| `postman/` | Coleção Newman com asserções para a API pública do Project Aether (health, validação de entrada, erros) | `npm run test:api` |
+| `postman/` | Coleção Newman com asserções para a API pública do Project Aether (health, contrato de rotas, página de demo, validação de entrada, erros); não faz perguntas ao LLM | `npm run test:api` |
 | `docs/` | Plano de testes e um bug report no formato de mercado | |
 
 ## Como rodar
@@ -32,4 +32,4 @@ npm run test:api     # requer o Aether público no ar (Render free: o primeiro r
 
 ## Bug encontrado escrevendo estes testes
 
-`GET /jobs/{id}` no Project Aether devolvia 500 para um id malformado. Corrigido com validação de UUID e teste de regressão. Detalhes em [`docs/bug-report-aether-jobs-500.md`](docs/bug-report-aether-jobs-500.md).
+`GET /jobs/{id}` no Project Aether devolvia 500 para um id malformado. Corrigido com validação de UUID e teste de regressão. A rota foi removida depois, junto com a fila de ingestão, então o relatório fica como registro e a coleção atual não a testa. Detalhes em [`docs/bug-report-aether-jobs-500.md`](docs/bug-report-aether-jobs-500.md).
