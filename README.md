@@ -32,4 +32,4 @@ npm run test:api     # requer o Aether público no ar (Render free: o primeiro r
 
 ## Bug encontrado escrevendo estes testes
 
-`GET /jobs/{id}` no Project Aether devolvia 500 para um id malformado. Corrigido com validação de UUID e teste de regressão. A rota foi removida depois, junto com a fila de ingestão, então o relatório fica como registro e a coleção atual não a testa. Detalhes em [`docs/bug-report-aether-jobs-500.md`](docs/bug-report-aether-jobs-500.md).
+`GET /jobs/{id}` no Project Aether devolvia 500 para um id malformado. Corrigido com validação de UUID e teste de regressão. A rota foi removida depois, junto com a fila de ingestão, então o relatório fica como registro e a coleção atual não a testa. Detalhes em [`docs/bug-report-aether-jobs-500.md`](docs/bug-report-aether-jobs-500.md) ([English version](docs/bug-report-aether-jobs-500.en.md)).
